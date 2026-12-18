@@ -1,0 +1,118 @@
+// Prisma Schema para Neon (PostgreSQL)
+// Execute: npx prisma db push
+// Visualize: npx prisma studio
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Dish {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Decimal  @db.Decimal(10, 2)
+  image       String?
+  category    Category @default(executivos)
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([available])
+}
+
+model DailyMenuItem {
+  id        String   @id @default(cuid())
+  name      String
+  section   Section
+  available Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, section])
+  @@index([section])
+  @@index([available])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  customerName  String
+  customerPhone String
+  items         Json        // Array of order items
+  deliveryType  DeliveryType
+  address       Json?       // {street, neighborhood, city, reference}
+  paymentMethod PaymentMethod
+  cardType      CardType?
+  cashChange    String?
+  pixProof      String?     // Base64 ou URL do comprovante
+  notes         String?
+  subtotal      Decimal     @db.Decimal(10, 2)
+  deliveryFee   Decimal     @db.Decimal(10, 2)
+  total         Decimal     @db.Decimal(10, 2)
+  status        OrderStatus @default(NEW)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model Settings {
+  id            String   @id @default("singleton")
+  whatsappNumber String  @default("5583921506983")
+  pixKey        String   @default("70886719488")
+  deliveryFee   Decimal  @default(5.00) @db.Decimal(10, 2)
+  freeDeliveryMin Decimal @default(50.00) @db.Decimal(10, 2)
+  adminPasswordHash String
+  storeOpen     Boolean  @default(true)
+  openHour      Int      @default(11)
+  closeHourLunch Int     @default(15)
+  openHourDinner Int     @default(18)
+  closeHourDinner Int    @default(22)
+  workingDays   Int[]    @default([0,1,2,4,5,6])
+  updatedAt     DateTime @updatedAt
+}
+
+enum Category {
+  executivos
+  bebidas
+  sobremesas
+}
+
+enum Section {
+  bases
+  proteins
+  sides
+}
+
+enum DeliveryType {
+  delivery
+  pickup
+}
+
+enum PaymentMethod {
+  pix
+  card
+  cash
+}
+
+enum CardType {
+  credit
+  debit
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
+}
