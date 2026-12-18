@@ -132,11 +132,11 @@ const initialSettings: Settings = {
   deliveryFee: 5.00,
   freeDeliveryMin: 50.00,
   storeOpen: true,
-  openHour: 11,
-  closeHourLunch: 15,
-  openHourDinner: 18,
-  closeHourDinner: 22,
-  workingDays: [0, 1, 2, 4, 5, 6], // Domingo a Sábado, exceto Quarta (3)
+  openHour: 10,
+  closeHourLunch: 16,
+  openHourDinner: 0,
+  closeHourDinner: 0,
+  workingDays: [0, 1, 3, 4, 5, 6], // Domingo a Segunda e Quarta a Sábado (fechado Terça)
 }
 
 const initialCheckoutData = {
@@ -176,12 +176,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     fetchAllData()
   }, [])
 
-  // Verificar horário de funcionamento a cada minuto
-  useEffect(() => {
-    const interval = setInterval(checkStoreHours, 60000)
-    checkStoreHours()
-    return () => clearInterval(interval)
-  }, [])
+  // Horário de funcionamento controlado manualmente pelo admin
+  // Não há verificação automática de horário
 
   const loadFromStorage = () => {
     try {
@@ -204,21 +200,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('dd_cart', JSON.stringify(newCart))
     setCart(newCart)
   }, [])
-
-  const checkStoreHours = () => {
-    const now = new Date()
-    const day = now.getDay()
-    const hour = now.getHours()
-    const minute = now.getMinutes()
-    const currentTime = hour * 60 + minute
-
-    const isWorkingDay = settings.workingDays.includes(day)
-    const isLunchTime = currentTime >= settings.openHour * 60 && currentTime < settings.closeHourLunch * 60
-    const isDinnerTime = currentTime >= settings.openHourDinner * 60 && currentTime < settings.closeHourDinner * 60
-
-    const shouldBeOpen = isWorkingDay && (isLunchTime || isDinnerTime)
-    setIsStoreOpen(shouldBeOpen)
-  }
 
   const fetchAllData = async () => {
     try {
