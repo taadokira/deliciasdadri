@@ -22,7 +22,6 @@ const orderItemSchema = z.object({
 })
 
 const orderSchema = z.object({
-  // orderNumber gerado automaticamente
   customerName: z.string().min(1, 'Nome é obrigatório'),
   customerPhone: z.string().min(1, 'Telefone é obrigatório'),
   items: z.array(orderItemSchema).min(1, 'Pelo menos um item é obrigatório'),
@@ -37,7 +36,7 @@ const orderSchema = z.object({
   cardType: z.enum(['credit', 'debit']).optional(),
   cashChange: z.string().optional(),
   notes: z.string().optional(),
-  pixProof: z.string().optional(), // Base64 ou URL
+  pixProof: z.string().optional(),
   subtotal: z.number().positive(),
   deliveryFee: z.number().min(0),
   total: z.number().positive(),
@@ -61,7 +60,7 @@ export async function GET(request: NextRequest) {
         skip: offset,
       }),
       prisma.order.count({ where }),
-    })
+    ])
 
     return NextResponse.json({
       orders: orders.map(o => ({
@@ -105,9 +104,6 @@ export async function POST(request: NextRequest) {
         status: 'NEW',
       },
     })
-
-    // Aqui você poderia integrar com WhatsApp Business API
-    // ou enviar notificação para o admin
 
     return NextResponse.json({
       ...order,

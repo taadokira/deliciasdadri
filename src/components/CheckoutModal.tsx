@@ -51,7 +51,7 @@ export function CheckoutModal() {
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const isPickup = checkoutData.deliveryType === 'pickup'
-  const currentDeliveryFee = isPickup ? 0 : (subtotal >= freeDeliveryMin ? 0 : deliveryFee)
+  const currentDeliveryFee = isPickup ? 0 : (subtotal >= settings.freeDeliveryMin ? 0 : settings.deliveryFee)
   const total = subtotal + currentDeliveryFee
 
   // Step 1 Validation

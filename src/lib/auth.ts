@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
+import bcrypt from 'bcryptjs'
 
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || 'delicias-da-dri-super-secret-key-change-in-production'
@@ -53,11 +54,9 @@ export async function clearAdminCookie() {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  const bcrypt = await import('bcryptjs')
   return bcrypt.hash(password, 12)
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  const bcrypt = await import('bcryptjs')
   return bcrypt.compare(password, hash)
 }

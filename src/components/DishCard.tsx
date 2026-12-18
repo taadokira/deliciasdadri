@@ -57,10 +57,13 @@ export function DishCard({ dish, index }: DishCardProps) {
         <p className="text-sm text-brand-dark/70 leading-relaxed">{dish.description}</p>
         <div className="flex items-center justify-between pt-2 border-t border-card-border">
           <span className="font-display font-bold text-xl text-brand-green">
-            R$ {dish.price.toFixed(2).replace('.', ',')}
+            {formatPrice(dish.price)}
           </span>
           <button
-            onClick={() => addToCart({ ...dish, price: dish.price })}
+            onClick={() => {
+              const price = typeof dish.price === 'string' ? parseFloat(String(dish.price).replace(/[^0-9,.-]/g, '').replace(',', '.')) : dish.price
+              addToCart({ ...dish, price })
+            }}
             className="btn-primary px-5 py-2 text-sm"
             aria-label={`Adicionar ${dish.name} ao carrinho`}
             disabled={!dish.available}

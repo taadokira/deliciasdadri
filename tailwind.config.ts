@@ -25,6 +25,9 @@ const config: Config = {
         'card-hover': '0 8px 30px rgba(43, 27, 14, 0.12)',
         'floating': '0 10px 40px rgba(43, 27, 14, 0.15)',
       },
+      zIndex: {
+        '60': '60',
+      },
     },
   },
   plugins: [],

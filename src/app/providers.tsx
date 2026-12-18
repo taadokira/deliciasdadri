@@ -239,7 +239,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       if (ordersRes.ok) {
         const data = await ordersRes.json()
-        setOrders(data)
+        setOrders(data.orders || [])
       }
       if (settingsRes.ok) {
         const data = await settingsRes.json()
@@ -331,19 +331,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCheckoutStep(1)
   }
 
-  const toggleAdmin = () => {
+  const toggleAdmin = async () => {
     if (adminAuthenticated) {
       setAdminOpen(prev => !prev)
     } else {
       const password = prompt('Digite a senha do administrador:')
-      if (password === 'admin123') { // ALTERAR EM PRODUÇÃO!
-        sessionStorage.setItem('dd_admin_auth', 'true')
-        setAdminAuthenticated(true)
-        setAdminOpen(true)
-      } else if (password !== null) {
-        alert('Senha incorreta!')
+      if (!password) return
+      
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        })
+        
+        if (res.ok) {
+          sessionStorage.setItem('dd_admin_auth', 'true')
+          setAdminAuthenticated(true)
+          setAdminOpen(true)
+        } else {
+          alert('Senha incorreta!')
+        }
+      } catch (e) {
+        alert('Erro ao conectar com o servidor')
       }
     }
+  }
+
+  const toggleStoreStatus = () => {
+    setIsStoreOpen(prev => !prev)
   }
 
   const toggleMarmitaSelection = (section: 'bases' | 'proteins' | 'sides', itemId: string) => {
@@ -479,6 +495,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     resetCheckoutData,
     toggleAdmin,
     setAdminAuthenticated,
+    toggleStoreStatus,
     setSelectedMarmitaSize,
     toggleMarmitaSelection,
     clearMarmitaSelections,

@@ -65,7 +65,7 @@ export function MarmitasSection() {
   const renderSection = (section: 'bases' | 'proteins' | 'sides') => {
     const items = availableItems[section]
     const selected = marmitaSelections[section]
-    const Icon = sectionIcons[section]
+    const Icon = sectionIcons[section as keyof typeof sectionIcons] || X
     const max = maxPerSection[section as keyof typeof maxPerSection]
     const currentMax = typeof max === 'object' ? max[selectedMarmitaSize] : max
     const isMaxReached = selected.length >= currentMax

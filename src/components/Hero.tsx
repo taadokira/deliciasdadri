@@ -4,7 +4,7 @@ import { useApp } from '@/app/providers'
 import { Truck, Star, Clock, Menu, MessageCircle } from 'lucide-react'
 
 export function Hero() {
-  const { settings, scrollToMenu } = useApp()
+  const { settings, scrollToMenu, formatPrice } = useApp()
 
   return (
     <section className="hero-section relative px-4 py-12 md:py-20">
@@ -13,7 +13,7 @@ export function Hero() {
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 backdrop-blur-sm border border-brand-dark/10 mb-6 animate-fade-in-up">
             <Truck className="w-4 h-4 text-brand-dark" />
             <span className="font-medium text-sm text-brand-dark">
-              Delivery grátis acima de R$ {settings.freeDeliveryMin.toFixed(2).replace('.', ',')}
+              Delivery grátis acima de {formatPrice(settings.freeDeliveryMin)}
             </span>
           </div>
           <h2 className="font-display font-bold text-3xl md:text-4xl lg:text-5xl text-brand-dark leading-tight mb-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>

@@ -5,7 +5,7 @@ import { useApp } from '@/app/providers'
 import { 
   X, Store, Power, Settings, Calendar, Utensils, Plus, 
   Edit2, Trash2, Eye, EyeOff, History, Download, AlertCircle,
-  Save, Loader2, BowlRice, Meat, Salad, Coffee, IceCream, Key, Lock, MessageCircle
+  Save, Loader2, BowlRice, Meat, Salad, Coffee, IceCream, Key, Lock, MessageCircle, Truck
 } from 'lucide-react'
 
 export function AdminSidebar() {
@@ -14,7 +14,7 @@ export function AdminSidebar() {
     closeAdmin: closeAdminContext, 
     adminAuthenticated,
     dishes,
-    dailyMenu,
+    dailyMenu = { bases: [], proteins: [], sides: [] },
     orders,
     settings,
     setDishes,

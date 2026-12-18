@@ -16,6 +16,7 @@ export function CartSidebar() {
     formatPrice,
     settings,
     checkoutData,
+    updateCheckoutData,
     openCheckout,
     isStoreOpen 
   } = useApp()
@@ -97,7 +98,7 @@ export function CartSidebar() {
                       </div>
                     )}
                     <p className="text-sm font-semibold text-brand-green mt-1">
-                      R$ {item.price.toFixed(2).replace('.', ',')}
+                      {formatPrice(item.price)}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-2">
@@ -163,7 +164,7 @@ export function CartSidebar() {
                     type="checkbox"
                     checked={isPickup}
                     onChange={() => {
-                      // Update checkout data delivery type
+                      updateCheckoutData({ deliveryType: isPickup ? 'delivery' : 'pickup' })
                     }}
                     className="w-4 h-4 text-brand-green rounded border-card-border focus:ring-brand-green"
                   />
