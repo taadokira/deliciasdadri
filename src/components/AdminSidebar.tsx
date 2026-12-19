@@ -3,15 +3,15 @@
 import { useState, useEffect } from 'react'
 import { useApp } from '@/app/providers'
 import { 
-  X, Store, Power, Settings, Calendar, Utensils, Plus, 
+  X, Store, Power, Settings, Calendar, Utensils, Plus, Star, 
   Edit2, Trash2, Eye, EyeOff, History, Download, AlertCircle,
-  Save, Loader2, BowlRice, Meat, Salad, Coffee, IceCream, Key, Lock, MessageCircle, Truck
+  Save, Loader2, Salad, Coffee, IceCream, Key, Lock, MessageCircle, Truck
 } from 'lucide-react'
 
 export function AdminSidebar() {
   const { 
     adminOpen, 
-    closeAdmin: closeAdminContext, 
+    toggleAdmin,
     adminAuthenticated,
     dishes,
     dailyMenu = { bases: [], proteins: [], sides: [] },
@@ -42,7 +42,7 @@ export function AdminSidebar() {
   })
 
   const closeAdmin = () => {
-    closeAdminContext()
+    toggleAdmin()
     setShowDishModal(false)
     setEditingDish(null)
     resetDishForm()
@@ -166,19 +166,19 @@ export function AdminSidebar() {
       return
     }
 
-    setDailyMenu(prev => ({
-      ...prev,
-      [section]: [...prev[section], newItem],
-    }))
+    setDailyMenu({
+      ...dailyMenu,
+      [section]: [...dailyMenu[section], newItem],
+    })
   }
 
   const handleToggleDailyItem = (section: 'bases' | 'proteins' | 'sides', itemId: string) => {
-    setDailyMenu(prev => ({
-      ...prev,
-      [section]: prev[section].map(i => 
+    setDailyMenu({
+      ...dailyMenu,
+      [section]: dailyMenu[section].map(i => 
         i.id === itemId ? { ...i, available: !i.available } : i
       ),
-    }))
+    })
   }
 
   const handleEditDailyItem = (section: 'bases' | 'proteins' | 'sides', itemId: string) => {
@@ -196,20 +196,20 @@ export function AdminSidebar() {
       return
     }
 
-    setDailyMenu(prev => ({
-      ...prev,
-      [section]: prev[section].map(i => 
+    setDailyMenu({
+      ...dailyMenu,
+      [section]: dailyMenu[section].map(i => 
         i.id === itemId ? { ...i, name: trimmedName, id: newId } : i
       ),
-    }))
+    })
   }
 
   const handleDeleteDailyItem = (section: 'bases' | 'proteins' | 'sides', itemId: string) => {
     if (!confirm('Tem certeza que deseja excluir este item?')) return
-    setDailyMenu(prev => ({
-      ...prev,
-      [section]: prev[section].filter(i => i.id !== itemId),
-    }))
+    setDailyMenu({
+      ...dailyMenu,
+      [section]: dailyMenu[section].filter(i => i.id !== itemId),
+    })
   }
 
   const handleSaveSettings = async () => {
@@ -261,6 +261,21 @@ export function AdminSidebar() {
       await fetchAllData()
     } catch (e) {
       alert('Erro ao atualizar status')
+    }
+  }
+
+  const handleValidatePixProof = async (orderId: string, action: 'approve' | 'reject') => {
+    try {
+      const res = await fetch(`/api/orders/${orderId}/pix-proof`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      })
+      if (!res.ok) throw new Error('Erro ao validar comprovante')
+      await fetchAllData()
+      alert(action === 'approve' ? 'Comprovante aprovado! Pedido enviado para preparação.' : 'Comprovante rejeitado.')
+    } catch (e) {
+      alert('Erro ao validar comprovante')
     }
   }
 
@@ -424,7 +439,7 @@ export function AdminSidebar() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" id="adminDailyMenu">
                 {(['bases', 'proteins', 'sides'] as const).map(section => {
-                  const Icon = section === 'bases' ? BowlRice : section === 'proteins' ? Meat : Salad
+                  const Icon = section === 'bases' ? Utensils : section === 'proteins' ? Star : Salad
                   const label = section === 'bases' ? 'Bases' : section === 'proteins' ? 'Proteínas' : 'Acompanhamentos'
                   return (
                     <div key={section} className="bg-brand-cream rounded-xl p-4">
@@ -480,7 +495,7 @@ export function AdminSidebar() {
                     min="0"
                     className="input-field w-32 text-center"
                     value={settings.deliveryFee}
-                    onChange={(e) => setSettings(prev => ({ ...prev, deliveryFee: parseFloat(e.target.value) || 0 }))}
+                    onChange={(e) => setSettings({ ...settings, deliveryFee: parseFloat(e.target.value) || 0 })}
                   />
                   <span className="text-sm text-brand-brown/60">Deixe 0 para entrega grátis</span>
                 </div>
@@ -494,7 +509,7 @@ export function AdminSidebar() {
                   type="tel"
                   className="input-field max-w-xs"
                   value={settings.whatsappNumber}
-                  onChange={(e) => setSettings(prev => ({ ...prev, whatsappNumber: e.target.value }))}
+                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
                   placeholder="5583921506983"
                 />
                 <p className="text-xs text-brand-brown/60 mt-1">Apenas números com DDD e código do país (55)</p>
@@ -509,7 +524,7 @@ export function AdminSidebar() {
                     type="text"
                     className="input-field flex-1"
                     value={settings.pixKey}
-                    onChange={(e) => setSettings(prev => ({ ...prev, pixKey: e.target.value }))}
+                    onChange={(e) => setSettings({ ...settings, pixKey: e.target.value })}
                     placeholder="70886719488"
                   />
                   <button onClick={handleSaveSettings} className="btn-primary flex-shrink-0" disabled={saving}>
@@ -574,6 +589,17 @@ export function AdminSidebar() {
                       </div>
                       <p className="text-sm text-brand-brown/70 mb-2">{order.customerName} - {order.customerPhone}</p>
                       <p className="text-sm text-brand-brown/60 mb-3">{order.items.length} item(s) - {formatPrice(order.total)}</p>
+                      {order.paymentMethod === 'pix' && order.status === 'NEW' && (
+                        <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                          <div className="flex items-start gap-2 mb-2">
+                            <span className="text-amber-600 text-xs font-medium">⏳ Aguardando comprovante Pix</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <button onClick={() => handleValidatePixProof(order.id, 'approve')} className="flex-1 btn-ghost text-xs text-green-600 border-green-200 hover:bg-green-50 border">Aprovar</button>
+                            <button onClick={() => handleValidatePixProof(order.id, 'reject')} className="flex-1 btn-ghost text-xs text-red-600 border-red-200 hover:bg-red-50 border">Rejeitar</button>
+                          </div>
+                        </div>
+                      )}
                       <div className="flex gap-2">
                         {['NEW', 'PREPARING', 'READY'].includes(order.status) && (
                           <>

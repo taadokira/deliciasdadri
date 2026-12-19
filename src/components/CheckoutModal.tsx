@@ -6,7 +6,7 @@ import {
   X, ChevronRight, ChevronLeft, CheckCircle, Check, 
   Truck, Store, Smartphone, CreditCard, DollarSign, 
   Copy, AlertCircle, Clock, MapPin, MessageCircle,
-  QrCode, Image, Loader2
+  QrCode, Utensils, Send
 } from 'lucide-react'
 
 const deliveryFee = 5.00
@@ -44,7 +44,6 @@ export function CheckoutModal() {
         cardType: 'credit',
         cashChange: '',
         orderNotes: '',
-        pixProof: null,
       })
     }
   }, [checkoutOpen, setCheckoutStep, updateCheckoutData])
@@ -53,6 +52,12 @@ export function CheckoutModal() {
   const isPickup = checkoutData.deliveryType === 'pickup'
   const currentDeliveryFee = isPickup ? 0 : (subtotal >= settings.freeDeliveryMin ? 0 : settings.deliveryFee)
   const total = subtotal + currentDeliveryFee
+
+  // Valida telefone brasileiro (10 ou 11 dígitos)
+  const validatePhone = (phone: string): boolean => {
+    const cleaned = phone.replace(/\D/g, '')
+    return cleaned.length === 10 || cleaned.length === 11
+  }
 
   // Step 1 Validation
   const validateStep1 = () => {
@@ -63,11 +68,13 @@ export function CheckoutModal() {
     }
     if (!checkoutData.customerPhone.trim()) {
       newErrors.customerPhone = 'Telefone/WhatsApp é obrigatório'
+    } else if (!validatePhone(checkoutData.customerPhone)) {
+      newErrors.customerPhone = 'Telefone inválido. Use formato com DDD (ex: 83999999999)'
     }
     if (checkoutData.deliveryType === 'delivery') {
       if (!checkoutData.address.street.trim()) newErrors.addressStreet = 'Rua é obrigatória'
       if (!checkoutData.address.neighborhood.trim()) newErrors.addressNeighborhood = 'Bairro é obrigatório'
-      if (!checkoutData.address.city.trim()) newErrors.addressCity = 'Cidade é obrigatória'
+      if (!checkoutData.address.city.trim()) newErrors.addressCity = 'Cidade é obrigatório'
       if (!checkoutData.address.reference.trim()) newErrors.addressReference = 'Ponto de referência é obrigatório'
     }
     
@@ -110,12 +117,24 @@ export function CheckoutModal() {
       setIsSubmitting(false)
       
       if (result.success) {
-        // Sucesso - o placeOrder já fecha o checkout
-        return
+        if (checkoutData.paymentMethod === 'pix') {
+          setShowPixWaiting(true)
+        } else {
+          // Sucesso - o placeOrder fecha o checkout
+          return
+        }
       } else {
         alert(result.error || 'Erro ao processar pedido')
       }
     }
+  }
+
+  const handleWhatsAppProof = () => {
+    const message = `Olá! Acabei de fazer um pedido via Pix (Pedido: *${checkoutData.customerName}* - ${new Date().toLocaleDateString('pt-BR')}). Aqui está o comprovante de pagamento. O pedido só será preparado após o envio deste comprovante.`
+    window.open(
+      `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`,
+      '_blank'
+    )
   }
 
   if (!checkoutOpen) return null
@@ -498,17 +517,30 @@ export function CheckoutModal() {
             <div className={`checkout-step ${checkoutStep !== 3 ? 'hidden' : ''} animate-fade-in-up`}>
               <h3 className="font-display font-bold text-xl text-brand-dark mb-6">Revisar e Confirmar</h3>
               
-              {/* Banner aguardando Pix */}
+              {/* Mensagem para Pix: enviar comprovante pelo WhatsApp */}
               {checkoutData.paymentMethod === 'pix' && showPixWaiting && (
-                <div className="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 animate-fade-in-up">
+                <div className="mb-6 p-6 rounded-xl bg-amber-50 border border-amber-200 animate-fade-in-up">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                      <Clock className="w-5 h-5 text-green-600" />
+                    <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                      <Clock className="w-6 h-6 text-amber-600" />
                     </div>
                     <div className="flex-1">
-                      <h4 className="font-semibold text-green-800">Aguardando confirmação de pagamento</h4>
-                      <p className="text-sm text-green-700 mt-1">Você escolheu pagar com Pix. Após realizar o pagamento, clique no botão abaixo para confirmarmos seu pedido.</p>
-                      <p className="text-xs text-green-600/70 mt-2">Chave Pix: <code className="font-mono bg-green-100 px-2 py-0.5 rounded">{settings.pixKey}</code></p>
+                      <h4 className="font-semibold text-amber-800">Pague com Pix e envie o comprovante</h4>
+                      <p className="text-sm text-amber-700 mt-1">
+                        Após realizar o pagamento via Pix, envie o comprovante para o nosso WhatsApp.
+                        <strong>O pedido só será preparado após o envio do comprovante.</strong>
+                      </p>
+                      <p className="text-xs text-amber-600/70 mt-2">Chave Pix: <code className="font-mono bg-amber-100 px-2 py-0.5 rounded">{settings.pixKey}</code></p>
+                      
+                      <div className="mt-4">
+                        <button
+                          onClick={handleWhatsAppProof}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors"
+                        >
+                          <Send className="w-5 h-5" />
+                          Enviar comprovante pelo WhatsApp
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -616,12 +648,12 @@ export function CheckoutModal() {
                   {checkoutData.paymentMethod === 'pix' && !showPixWaiting ? (
                     <>
                       <CheckCircle className="w-5 h-5 inline-block mr-2" />
-                      Confirmar e Aguardar Pagamento
+                      Confirmar e Pagar com Pix
                     </>
                   ) : checkoutData.paymentMethod === 'pix' && showPixWaiting ? (
                     <>
                       <CheckCircle className="w-5 h-5 inline-block mr-2" />
-                      Já paguei - Confirmar Pedido
+                      Pedido Enviado
                     </>
                   ) : (
                     <>

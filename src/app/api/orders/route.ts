@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma, formatPrice, generateOrderNumber } from '@/lib/db'
 import { z } from 'zod'
+import { OrderStatus } from '@prisma/client'
 
 const orderItemSchema = z.object({
   id: z.string(),
@@ -50,7 +51,9 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '50')
     const offset = parseInt(searchParams.get('offset') || '0')
 
-    const where = status ? { status } : {}
+    const where = status && Object.values(OrderStatus).includes(status as OrderStatus)
+      ? { status: status as OrderStatus }
+      : {}
 
     const [orders, total] = await Promise.all([
       prisma.order.findMany({

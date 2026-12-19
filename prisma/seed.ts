@@ -23,11 +23,11 @@ async function main() {
       freeDeliveryMin: 50.00,
       adminPasswordHash,
       storeOpen: true,
-      openHour: 11,
-      closeHourLunch: 15,
-      openHourDinner: 18,
-      closeHourDinner: 22,
-      workingDays: [0, 1, 2, 4, 5, 6], // Domingo a Sábado, exceto Quarta
+      openHour: 10,
+      closeHourLunch: 16,
+      openHourDinner: 0,
+      closeHourDinner: 0,
+      workingDays: [0, 1, 3, 4, 5, 6], // Todos os dias menos Terça-feira (dia 2)
     },
     update: {},
   })

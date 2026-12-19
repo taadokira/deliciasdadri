@@ -3,7 +3,7 @@
 import { useApp } from '@/app/providers'
 import { Settings, ShoppingCart, Truck, Store, X, Menu } from 'lucide-react'
 import Link from 'next/link'
-import { formatTime } from '@/lib/utils'
+import { formatTime, scrollToMenu } from '@/lib/utils'
 
 export function Header() {
   const { 
@@ -13,7 +13,6 @@ export function Header() {
     adminAuthenticated,
     cart,
     openCart,
-    scrollToMenu 
   } = useApp()
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
@@ -50,7 +49,7 @@ export function Header() {
               </span>
             </div>
             <p className="font-serif text-xs text-brand-dark/60 whitespace-nowrap">
-              Fecha apenas Quarta: {formatTime(settings.openHour)}–{formatTime(settings.closeHourLunch)} / {formatTime(settings.openHourDinner)}–{formatTime(settings.closeHourDinner)}
+              Todos os dias menos terça: {formatTime(settings.openHour)}–{formatTime(settings.closeHourLunch)}
             </p>
           </div>
 
@@ -99,7 +98,7 @@ export function Header() {
             </span>
           </div>
           <span className="font-serif text-xs text-brand-dark/60">
-            Fecha apenas Quarta: {formatTime(settings.openHour)}–{formatTime(settings.closeHourLunch)} / {formatTime(settings.openHourDinner)}–{formatTime(settings.closeHourDinner)}
+            Todos os dias menos terça: {formatTime(settings.openHour)}–{formatTime(settings.closeHourLunch)}
           </span>
         </div>
       </div>

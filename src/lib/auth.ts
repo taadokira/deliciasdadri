@@ -3,8 +3,12 @@ import { cookies } from 'next/headers'
 import bcrypt from 'bcryptjs'
 
 const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'delicias-da-dri-super-secret-key-change-in-production'
+  process.env.JWT_SECRET
 )
+
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET não definida. Defina a variável de ambiente JWT_SECRET antes de iniciar.')
+}
 
 export interface AdminPayload {
   sub: string

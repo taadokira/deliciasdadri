@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useApp } from '@/app/providers'
-import { Plus, AlertCircle, Check, X, BowlRice, Meat, Salad } from 'lucide-react'
+import { Plus, AlertCircle, Check, X, Utensils, Star, Salad } from 'lucide-react'
 
 const marmitaSizes = [
   { size: 'P', price: 17.00, label: 'Pequena', maxItems: 3, description: 'Até 3 itens' },
@@ -13,8 +13,8 @@ const marmitaSizes = [
 type MarmitaSize = 'P' | 'M' | 'G'
 
 const sectionIcons = {
-  bases: BowlRice,
-  proteins: Meat,
+  bases: Utensils,
+  proteins: Star,
   sides: Salad,
 }
 

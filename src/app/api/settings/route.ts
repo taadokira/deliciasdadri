@@ -35,11 +35,11 @@ export async function GET() {
           freeDeliveryMin: 50.00,
           adminPasswordHash: await hashPassword('admin123'),
           storeOpen: true,
-          openHour: 11,
-          closeHourLunch: 15,
-          openHourDinner: 18,
-          closeHourDinner: 22,
-          workingDays: [0, 1, 2, 4, 5, 6],
+          openHour: 10,
+          closeHourLunch: 16,
+          openHourDinner: 0,
+          closeHourDinner: 0,
+          workingDays: [0, 1, 3, 4, 5, 6],
         },
       })
     }

@@ -2,9 +2,10 @@
 
 import { useApp } from '@/app/providers'
 import { Truck, Star, Clock, Menu, MessageCircle } from 'lucide-react'
+import { scrollToMenu } from '@/lib/utils'
 
 export function Hero() {
-  const { settings, scrollToMenu, formatPrice } = useApp()
+  const { settings, formatPrice } = useApp()
 
   return (
     <section className="hero-section relative px-4 py-12 md:py-20">

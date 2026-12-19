@@ -46,6 +46,7 @@ interface Order {
   paymentMethod: 'pix' | 'card' | 'cash'
   cardType?: 'credit' | 'debit'
   cashChange?: string
+  pixProof?: string | null
   notes?: string
   subtotal: number
   deliveryFee: number
@@ -103,6 +104,7 @@ interface AppState {
   setOrders: (orders: Order[]) => void
   setSettings: (settings: Settings) => void
   setIsStoreOpen: (open: boolean) => void
+  toggleStoreStatus: () => void
   setCurrentCategory: (category: string) => void
   toggleCart: () => void
   openCart: () => void
@@ -122,7 +124,7 @@ interface AppState {
   toggleMarmitaSelection: (section: 'bases' | 'proteins' | 'sides', itemId: string) => void
   clearMarmitaSelections: () => void
   fetchAllData: () => Promise<void>
-  placeOrder: () => Promise<{ success: boolean; orderNumber?: string; error?: string }>
+  placeOrder: () => Promise<{ success: boolean; orderNumber?: string; id?: string; error?: string }>
   formatPrice: (value: number | string) => string
 }
 
@@ -164,11 +166,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [checkoutStep, setCheckoutStep] = useState(1)
-  const [checkoutData, setCheckoutData] = useState(initialCheckoutData)
+  const [checkoutData, setCheckoutData] = useState<AppState['checkoutData']>(initialCheckoutData)
   const [adminOpen, setAdminOpen] = useState(false)
   const [adminAuthenticated, setAdminAuthenticated] = useState(false)
   const [selectedMarmitaSize, setSelectedMarmitaSize] = useState<'P' | 'M' | 'G'>('G')
-  const [marmitaSelections, setMarmitaSelections] = useState({ bases: [], proteins: [], sides: [] })
+  const [marmitaSelections, setMarmitaSelections] = useState<{ bases: string[]; proteins: string[]; sides: string[] }>({
+    bases: [],
+    proteins: [],
+    sides: [],
+  })
 
   // Carregar dados do localStorage na inicialização
   useEffect(() => {
@@ -176,7 +182,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     fetchAllData()
   }, [])
 
-  // Horário de funcionamento controlado manualmente pelo admin
+  // O status da loja (aberta/fechada) é controlado apenas manualmente pelo admin
   // Não há verificação automática de horário
 
   const loadFromStorage = () => {
@@ -225,7 +231,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (settingsRes.ok) {
         const data = await settingsRes.json()
         setSettings(data)
-        checkStoreHours()
       }
     } catch (e) {
       console.error('Erro ao buscar dados:', e)
@@ -413,6 +418,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       if (!res.ok) throw new Error('Erro ao salvar pedido')
 
+      const savedOrder = await res.json()
+
       // Limpar carrinho
       clearCart()
       
@@ -421,7 +428,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('dd_customerPhone', checkoutData.customerPhone)
 
       closeCheckout()
-      return { success: true, orderNumber }
+      return { success: true, orderNumber, id: savedOrder.id }
     } catch (e) {
       console.error('Erro ao fazer pedido:', e)
       return { success: false, error: 'Erro ao processar pedido' }
@@ -461,6 +468,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOrders,
     setSettings,
     setIsStoreOpen,
+    toggleStoreStatus,
     setCurrentCategory,
     toggleCart,
     openCart,
@@ -476,7 +484,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     resetCheckoutData,
     toggleAdmin,
     setAdminAuthenticated,
-    toggleStoreStatus,
     setSelectedMarmitaSize,
     toggleMarmitaSelection,
     clearMarmitaSelections,

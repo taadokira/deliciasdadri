@@ -28,11 +28,11 @@ export function Footer() {
             <h4 className="font-semibold text-lg mb-4">Horário de Funcionamento</h4>
             <dl className="space-y-2 text-sm text-yellow-200/80">
               <div className="flex justify-between">
-                <dt>Segunda, Terça, Quinta, Sexta, Sábado e Domingo</dt>
-                <dd>{formatTime(settings.openHour)}–{formatTime(settings.closeHourLunch)} / {formatTime(settings.openHourDinner)}–{formatTime(settings.closeHourDinner)}</dd>
+                <dt>Todos os dias (menos terça)</dt>
+                <dd>{formatTime(settings.openHour)}–{formatTime(settings.closeHourLunch)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Quarta-feira</dt>
+                <dt>Terça-feira</dt>
                 <dd className="text-red-300">Fechado</dd>
               </div>
             </dl>
