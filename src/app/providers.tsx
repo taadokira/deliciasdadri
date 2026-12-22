@@ -375,6 +375,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Validação
     if (!checkoutData.customerName.trim()) return { success: false, error: 'Nome é obrigatório' }
     if (!checkoutData.customerPhone.trim()) return { success: false, error: 'Telefone é obrigatório' }
+    if (!isStoreOpen) {
+      return { success: false, error: 'A loja está fechada no momento!' }
+    }
     if (checkoutData.deliveryType === 'delivery') {
       if (!checkoutData.address.street || !checkoutData.address.neighborhood || 
           !checkoutData.address.city || !checkoutData.address.reference) {

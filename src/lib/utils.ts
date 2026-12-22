@@ -1,6 +1,6 @@
 // Utilitários compartilhados
 
-export function formatPrice(value: number | string | null | undefined): string {
+export function formatPrice(value: unknown): string {
   const num = typeof value === 'number' ? value : parseFloat(String(value || 0))
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
